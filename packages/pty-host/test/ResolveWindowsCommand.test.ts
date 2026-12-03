@@ -33,10 +33,12 @@ test('runs the PATH executable before a System32 executable with the same name',
       )
       pty.addEventListener('data', (event) => {
         output += event.data
-        if (output.includes('path-resolution-ok')) {
-          clearTimeout(timeout)
-          resolve()
+        if (!output.includes('path-resolution-ok')) {
+          return
         }
+
+        clearTimeout(timeout)
+        resolve()
       })
     })
     expect(output).toContain('path-resolution-ok')
