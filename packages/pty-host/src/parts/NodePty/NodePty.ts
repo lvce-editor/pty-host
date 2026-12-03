@@ -13,10 +13,10 @@ const toPath = (pathOrUri: string) => {
 }
 
 /**
- *
- * @param {*} param0
- * @returns {Promise<any>}
- */
+
+@param {*} param0
+@returns {Promise<any>}
+*/
 export const create = async ({ args, command, cwd, env }: any = {}) => {
   try {
     Assert.string(cwd)
@@ -26,7 +26,7 @@ export const create = async ({ args, command, cwd, env }: any = {}) => {
 
     const cwdPath = toPath(cwd)
 
-    const childEnv = getChildEnv(env)
+    const childEnv = getChildEnv({ env })
     let executable = command
     if (process.platform === 'win32') {
       const pathOverride = Object.entries(env || {}).find(

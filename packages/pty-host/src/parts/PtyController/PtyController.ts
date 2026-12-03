@@ -15,10 +15,12 @@ export const disposeConnection = (ipc: object): Promise<void> | undefined => {
   if (!entries) return detached
   for (const entry of entries) {
     entry.closed = true
-    if (entry.pty) {
-      cleanup.get(entry.pty)?.()
-      entry.pty.dispose()
+    if (!entry.pty) {
+      continue
     }
+
+    cleanup.get(entry.pty)?.()
+    entry.pty.dispose()
   }
   return detached
 }

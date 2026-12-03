@@ -5,8 +5,8 @@ export class PtyInstance extends EventTarget {
   pty: any
 
   /**
-   * @param {import('node-pty').IPty} pty
-   */
+  @param {import('node-pty').IPty} pty
+  */
   constructor(pty) {
     super()
     this.pty = pty

@@ -117,11 +117,15 @@ export class SocketBasedIntegrationTestFramework {
 
     // Handle other message types as needed
     const messageId = message.id
-    if (messageId && this.messageHandlers.has(messageId)) {
-      const handler = this.messageHandlers.get(messageId)!
-      handler(message)
-      this.messageHandlers.delete(messageId)
+    if (!messageId) {
+      return
     }
+    const handler = this.messageHandlers.get(messageId)
+    if (!handler) {
+      return
+    }
+    handler(message)
+    this.messageHandlers.delete(messageId)
   }
 
   private async createTerminal(): Promise<void> {
@@ -131,7 +135,12 @@ export class SocketBasedIntegrationTestFramework {
       id: randomUUID(),
       jsonrpc: '2.0',
       method: 'Terminal.create',
-      params: [this.terminalId, process.cwd(), process.execPath, [mockShellPath]],
+      params: [
+        this.terminalId,
+        process.cwd(),
+        process.execPath,
+        [mockShellPath],
+      ],
     }
 
     await this.sendMessage(message)

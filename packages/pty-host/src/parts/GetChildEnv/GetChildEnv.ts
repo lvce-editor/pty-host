@@ -1,14 +1,22 @@
-export const getChildEnv = (
-  env: Record<string, string | undefined> = {},
+interface ChildEnvOptions {
+  readonly env?: Readonly<Record<string, string | undefined>>
+  readonly parentEnv?: Readonly<NodeJS.ProcessEnv>
+  readonly platform?: NodeJS.Platform
+}
+
+export const getChildEnv = ({
+  env = {},
+  parentEnv = process.env,
   platform = process.platform,
-  parentEnv: NodeJS.ProcessEnv = process.env,
-): NodeJS.ProcessEnv => {
+}: ChildEnvOptions = {}): NodeJS.ProcessEnv => {
   const childEnv = env ? { ...parentEnv, ...env } : { ...parentEnv }
   if (platform === 'win32') {
     const pathOverride = Object.entries(env || {}).find(
       ([key]) => key.toLowerCase() === 'path',
     )
-    const searchPath = pathOverride ? String(pathOverride[1]) : parentEnv.PATH || ''
+    const searchPath = pathOverride
+      ? String(pathOverride[1])
+      : parentEnv.PATH || ''
     for (const key of Object.keys(childEnv)) {
       if (key.toLowerCase() === 'path') delete childEnv[key]
     }
