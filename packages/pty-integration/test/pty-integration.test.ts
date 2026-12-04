@@ -56,7 +56,8 @@ test.skip('should handle PTY disposal', async () => {
   // Dispose and verify it's cleaned up
   await integrationTest.dispose()
 
-  // Wait a bit for cleanup
+  // The host process exits asynchronously after disposal.
+  // eslint-disable-next-line unit-test/no-real-timers
   await setTimeout(100)
 
   expect(integrationTest.getExitCode()).not.toBeNull()

@@ -1,5 +1,6 @@
 import { beforeAll, expect, test } from '@jest/globals'
 import { randomBytes } from 'node:crypto'
+import { on } from 'node:events'
 import { createServer } from 'node:http'
 import * as Command from '../src/parts/Command/Command.ts'
 import * as CommandMap from '../src/parts/CommandMap/CommandMap.ts'
@@ -34,6 +35,7 @@ test('authenticated websocket reload retains an actual shell and running command
       { resolve: (value: any) => void; reject: (error: Error) => void }
     >()
     let output = ''
+    const outputEvents = new EventTarget()
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data)
       const callback = pending.get(message.id)
@@ -49,6 +51,7 @@ test('authenticated websocket reload retains an actual shell and running command
             typeof data === 'string'
               ? data
               : Buffer.from(data.data || data).toString()
+        outputEvents.dispatchEvent(new Event('output'))
       }
     })
     await new Promise<void>((resolve, reject) => {
@@ -64,6 +67,7 @@ test('authenticated websocket reload retains an actual shell and running command
         })
       },
       output: () => output,
+      outputEvents,
       socket,
     }
   }
@@ -71,10 +75,13 @@ test('authenticated websocket reload retains an actual shell and running command
     client: Awaited<ReturnType<typeof connect>>,
     text: string,
   ) => {
-    const deadline = Date.now() + 5000
-    while (!client.output().includes(text) && Date.now() < deadline)
-      await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(client.output()).toContain(text)
+    if (client.output().includes(text)) return
+    const output = on(client.outputEvents, 'output', {
+      signal: AbortSignal.timeout(5000),
+    })
+    for await (const _event of output) {
+      if (client.output().includes(text)) return
+    }
   }
   try {
     const sessionToken = randomBytes(32).toString('hex')
