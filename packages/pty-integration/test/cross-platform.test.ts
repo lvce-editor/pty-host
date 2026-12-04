@@ -102,6 +102,8 @@ test('should handle different terminal sizes', async () => {
         console.warn('Resize failed:', error)
       }
     }
+    // Give each native resize request time to reach the running shell.
+    // eslint-disable-next-line unit-test/no-real-timers
     await setTimeout(50)
   }
 

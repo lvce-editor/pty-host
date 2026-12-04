@@ -27,6 +27,8 @@ test('runs the PATH executable before a System32 executable with the same name',
     })
     let output = ''
     await new Promise<void>((resolve, reject) => {
+      // Bound the wait for output from the native Windows PTY.
+      // eslint-disable-next-line unit-test/no-real-timers
       const timeout = setTimeout(
         () => reject(new Error(`Unexpected terminal output: ${output}`)),
         10_000,
