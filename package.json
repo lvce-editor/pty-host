@@ -29,7 +29,7 @@
     "singleQuote": true
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.0.1",
+    "@lvce-editor/eslint-config": "^19.1.0",
     "eslint": "10.13.0",
     "knip": "^6.42.1",
     "prettier": "^3.9.10",
