@@ -9,6 +9,5 @@ export const listen = async () => {
     method,
     requiresSocket: RequiresSocket.requiresSocket,
   })
-  if (method !== IpcChildType.ElectronUtilityProcess)
-    ConnectionLifecycle.setParent(rpc)
+  if (method !== IpcChildType.ElectronUtilityProcess) ConnectionLifecycle.setParent(rpc)
 }

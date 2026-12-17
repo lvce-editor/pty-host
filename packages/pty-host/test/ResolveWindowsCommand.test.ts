@@ -29,10 +29,7 @@ test('runs the PATH executable before a System32 executable with the same name',
     await new Promise<void>((resolve, reject) => {
       // Bound the wait for output from the native Windows PTY.
       // eslint-disable-next-line unit-test/no-real-timers
-      const timeout = setTimeout(
-        () => reject(new Error(`Unexpected terminal output: ${output}`)),
-        10_000,
-      )
+      const timeout = setTimeout(() => reject(new Error(`Unexpected terminal output: ${output}`)), 10_000)
       pty.addEventListener('data', (event) => {
         output += event.data
         if (!output.includes('path-resolution-ok')) {
@@ -64,16 +61,10 @@ test('resolves quoted and final PATH entries, implicit exe names and relative pa
     await mkdir(bin)
     const executable = join(bin, 'runner.exe')
     await copyFile(process.execPath, executable)
-    expect(
-      await resolveWindowsCommand('runner', root, `C:\\missing;"${bin}"`),
-    ).toBe(executable)
-    expect(
-      await resolveWindowsCommand('runtime bin\\runner.exe', root, ''),
-    ).toBe(executable)
+    expect(await resolveWindowsCommand('runner', root, `C:\\missing;"${bin}"`)).toBe(executable)
+    expect(await resolveWindowsCommand('runtime bin\\runner.exe', root, '')).toBe(executable)
     expect(await resolveWindowsCommand(executable, root, '')).toBe(executable)
-    await expect(
-      resolveWindowsCommand('missing.exe', root, bin),
-    ).rejects.toThrow('Executable not found')
+    await expect(resolveWindowsCommand('missing.exe', root, bin)).rejects.toThrow('Executable not found')
   } finally {
     await rm(root, { force: true, recursive: true })
   }

@@ -13,11 +13,7 @@ const release = async (id: number): Promise<void> => {
   state.parent.send('PtyHost.release', id)
 }
 
-export const connect = async (
-  handle: any,
-  id: number | undefined,
-  create: () => Promise<any>,
-): Promise<void> => {
+export const connect = async (handle: any, id: number | undefined, create: () => Promise<any>): Promise<void> => {
   let closed = false
   let rpc: any
   const onClose = (): void => {
@@ -34,6 +30,7 @@ export const connect = async (
   try {
     if (handle.destroyed) throw new Error('Terminal connection closed')
     rpc = await create()
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- onClose can set closed while create() is awaited
     if (closed) {
       void PtyController.disposeConnection(rpc.ipc)
       await rpc.dispose()

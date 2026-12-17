@@ -1,9 +1,6 @@
 import { createWorker } from './createWorker.js'
 
-const workerPath = new URL(
-  '../../../.tmp/dist/dist/ptyHostMain.js',
-  import.meta.url,
-).toString()
+const workerPath = new URL('../../../.tmp/dist/dist/ptyHostMain.js', import.meta.url).toString()
 
 // const getResult = (method, ...params) => {
 //   return null

@@ -30,10 +30,7 @@ test('authenticated websocket reload retains an actual shell and running command
   const connect = async () => {
     const socket = new WebSocket(`ws://127.0.0.1:${port}`)
     clients.push(socket)
-    const pending = new Map<
-      number,
-      { resolve: (value: any) => void; reject: (error: Error) => void }
-    >()
+    const pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void }>()
     let output = ''
     const outputEvents = new EventTarget()
     socket.addEventListener('message', (event) => {
@@ -46,11 +43,7 @@ test('authenticated websocket reload retains an actual shell and running command
       } else if (message.method === 'Viewlet.send') {
         const [, method, data] = message.params
         if (method === 'handleRestore') output += data.data
-        else if (method === 'handleData')
-          output +=
-            typeof data === 'string'
-              ? data
-              : Buffer.from(data.data || data).toString()
+        else if (method === 'handleData') output += typeof data === 'string' ? data : Buffer.from(data.data || data).toString()
         outputEvents.dispatchEvent(new Event('output'))
       }
     })
@@ -71,10 +64,7 @@ test('authenticated websocket reload retains an actual shell and running command
       socket,
     }
   }
-  const waitForOutput = async (
-    client: Awaited<ReturnType<typeof connect>>,
-    text: string,
-  ) => {
+  const waitForOutput = async (client: Awaited<ReturnType<typeof connect>>, text: string) => {
     if (client.output().includes(text)) return
     const output = on(client.outputEvents, 'output', {
       signal: AbortSignal.timeout(5000),

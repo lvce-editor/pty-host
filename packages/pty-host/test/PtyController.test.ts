@@ -19,14 +19,7 @@ test('create forwards data and exit events', async () => {
     send: jest.fn(),
   }
   const mockPty = new MockPty()
-  await PtyController.createWithDependencies(
-    ipc,
-    1,
-    '/workspace',
-    '/bin/bash',
-    [],
-    async () => mockPty,
-  )
+  await PtyController.createWithDependencies(ipc, 1, '/workspace', '/bin/bash', [], async () => mockPty)
 
   mockPty.dispatchEvent(new DataEvent('hello'))
   mockPty.dispatchEvent(new ExitEvent({ exitCode: 0, signal: 0 }))
@@ -47,14 +40,7 @@ test('create forwards data and exit events', async () => {
 test('dispose kills and removes a running pty', async () => {
   const mockPty = new MockPty()
   const ipc = { send: jest.fn() }
-  await PtyController.createWithDependencies(
-    ipc,
-    1,
-    '/workspace',
-    '/bin/bash',
-    [],
-    async () => mockPty,
-  )
+  await PtyController.createWithDependencies(ipc, 1, '/workspace', '/bin/bash', [], async () => mockPty)
 
   PtyController.dispose(ipc, 1)
 
@@ -65,14 +51,7 @@ test('dispose kills and removes a running pty', async () => {
 test('dispose does nothing after the pty has exited', async () => {
   const mockPty = new MockPty()
   const ipc = { send: jest.fn() }
-  await PtyController.createWithDependencies(
-    ipc,
-    1,
-    '/workspace',
-    '/bin/bash',
-    [],
-    async () => mockPty,
-  )
+  await PtyController.createWithDependencies(ipc, 1, '/workspace', '/bin/bash', [], async () => mockPty)
   mockPty.dispatchEvent(new ExitEvent({ exitCode: 0, signal: 0 }))
 
   expect(() => PtyController.dispose(ipc, 1)).not.toThrow()
@@ -84,22 +63,8 @@ test('window close disposes its terminals but preserves another window', async (
   const second = { send: jest.fn() }
   const firstPty = new MockPty()
   const secondPty = new MockPty()
-  await PtyController.createWithDependencies(
-    first,
-    11,
-    '/',
-    'bash',
-    [],
-    async () => firstPty,
-  )
-  await PtyController.createWithDependencies(
-    second,
-    12,
-    '/',
-    'bash',
-    [],
-    async () => secondPty,
-  )
+  await PtyController.createWithDependencies(first, 11, '/', 'bash', [], async () => firstPty)
+  await PtyController.createWithDependencies(second, 12, '/', 'bash', [], async () => secondPty)
   void PtyController.disposeConnection(first)
   void PtyController.disposeConnection(first)
   expect(firstPty.dispose).toHaveBeenCalledTimes(1)
@@ -112,14 +77,7 @@ test('window close disposes its terminals but preserves another window', async (
 test('window close during pty creation kills the late pty', async () => {
   const ipc = { send: jest.fn() }
   const ready = Promise.withResolvers<MockPty>()
-  const opening = PtyController.createWithDependencies(
-    ipc,
-    13,
-    '/',
-    'bash',
-    [],
-    () => ready.promise,
-  )
+  const opening = PtyController.createWithDependencies(ipc, 13, '/', 'bash', [], () => ready.promise)
   void PtyController.disposeConnection(ipc)
   const pty = new MockPty()
   ready.resolve(pty)
@@ -133,22 +91,8 @@ test('terminal ids are scoped to their connection', async () => {
   const second = { send: jest.fn() }
   const firstPty = new MockPty()
   const secondPty = new MockPty()
-  await PtyController.createWithDependencies(
-    first,
-    21,
-    '/',
-    'bash',
-    [],
-    async () => firstPty,
-  )
-  await PtyController.createWithDependencies(
-    second,
-    21,
-    '/',
-    'bash',
-    [],
-    async () => secondPty,
-  )
+  await PtyController.createWithDependencies(first, 21, '/', 'bash', [], async () => firstPty)
+  await PtyController.createWithDependencies(second, 21, '/', 'bash', [], async () => secondPty)
   PtyController.write(first, 21, 'first')
   PtyController.resize(second, 21, 100, 40)
   expect(firstPty.write).toHaveBeenCalledWith('first')
@@ -165,15 +109,7 @@ test('passes the terminal child environment to the PTY factory', async () => {
   const createPty = jest.fn(async (_options: unknown) => new MockPty())
   const ipc = { send: jest.fn() }
   const env = { ELECTRON_RUN_AS_NODE: '1' }
-  await PtyController.createWithDependencies(
-    ipc,
-    3912,
-    '/host',
-    '/electron',
-    [],
-    createPty,
-    { env },
-  )
+  await PtyController.createWithDependencies(ipc, 3912, '/host', '/electron', [], createPty, { env })
   expect(createPty).toHaveBeenCalledWith({
     args: [],
     command: '/electron',

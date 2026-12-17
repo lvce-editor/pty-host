@@ -16,18 +16,11 @@ const writeJson = async (path, json) => {
 }
 
 const getGitTagFromGit = async () => {
-  const { stdout, stderr, exitCode } = await execa(
-    'git',
-    ['describe', '--exact-match', '--tags'],
-    {
-      reject: false,
-    },
-  )
+  const { stdout, stderr, exitCode } = await execa('git', ['describe', '--exact-match', '--tags'], {
+    reject: false,
+  })
   if (exitCode) {
-    if (
-      exitCode === 128 &&
-      stderr.startsWith('fatal: no tag exactly matches')
-    ) {
+    if (exitCode === 128 && stderr.startsWith('fatal: no tag exactly matches')) {
       return '0.0.0-dev'
     }
     return '0.0.0-dev'
@@ -63,9 +56,7 @@ await bundleJs()
 
 const version = await getVersion()
 
-const packageJson = await readJson(
-  join(root, 'packages', 'pty-host', 'package.json'),
-)
+const packageJson = await readJson(join(root, 'packages', 'pty-host', 'package.json'))
 
 delete packageJson.scripts
 delete packageJson.devDependencies
@@ -94,8 +85,5 @@ await cp(join(root, 'bin'), join(root, '.tmp', 'dist', 'bin'), {
 })
 
 const oldContent = await readFile(join(root, 'bin', 'ptyHost.js'), 'utf8')
-const newContent = oldContent.replace(
-  'src/ptyHostMain.js',
-  'dist/ptyHostMain.js',
-)
+const newContent = oldContent.replace('src/ptyHostMain.js', 'dist/ptyHostMain.js')
 await writeFile(join(root, '.tmp', 'dist', 'bin', 'ptyHost.js'), newContent)

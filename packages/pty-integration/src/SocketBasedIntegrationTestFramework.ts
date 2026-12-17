@@ -82,18 +82,10 @@ export class SocketBasedIntegrationTestFramework {
     // Start ptyHost with WebSocket IPC and connect it to our server
     const ptyHostPath = join(root, 'packages/pty-host/src/ptyHostMain.ts')
 
-    this.ptyHostProcess = spawn(
-      process.execPath,
-      [
-        ptyHostPath,
-        '--ipc-type=websocket',
-        `--websocket-url=ws://localhost:${this.port}`,
-      ],
-      {
-        cwd: process.cwd(),
-        stdio: ['pipe', 'pipe', 'pipe'],
-      },
-    )
+    this.ptyHostProcess = spawn(process.execPath, [ptyHostPath, '--ipc-type=websocket', `--websocket-url=ws://localhost:${this.port}`], {
+      cwd: process.cwd(),
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
 
     // Wait a bit for ptyHost to connect
     await setTimeout(1000)
@@ -135,12 +127,7 @@ export class SocketBasedIntegrationTestFramework {
       id: randomUUID(),
       jsonrpc: '2.0',
       method: 'Terminal.create',
-      params: [
-        this.terminalId,
-        process.cwd(),
-        process.execPath,
-        [mockShellPath],
-      ],
+      params: [this.terminalId, process.cwd(), process.execPath, [mockShellPath]],
     }
 
     await this.sendMessage(message)
@@ -206,9 +193,7 @@ export class SocketBasedIntegrationTestFramework {
     }
     for (const expected of this.options.expectedError) {
       if (!this.error.includes(expected)) {
-        throw new Error(
-          `Expected error "${expected}" not found. Got: ${this.error}`,
-        )
+        throw new Error(`Expected error "${expected}" not found. Got: ${this.error}`)
       }
     }
   }
@@ -287,18 +272,12 @@ export class SocketBasedIntegrationTestFramework {
 
   async waitForOutput(expected: string, timeout: number = 5000): Promise<void> {
     const start = Date.now()
-    while (
-      !this.output.includes(expected) &&
-      !this.isExited &&
-      Date.now() - start < timeout
-    ) {
+    while (!this.output.includes(expected) && !this.isExited && Date.now() - start < timeout) {
       await setTimeout(10)
     }
 
     if (!this.output.includes(expected)) {
-      throw new Error(
-        `Expected output "${expected}" not found within ${timeout}ms. Got: ${this.output}`,
-      )
+      throw new Error(`Expected output "${expected}" not found within ${timeout}ms. Got: ${this.output}`)
     }
   }
 
@@ -346,9 +325,7 @@ export class SocketBasedIntegrationTestFramework {
   }
 }
 
-export function createSocketBasedIntegrationTest(
-  options: Partial<SocketBasedIntegrationTestOptions>,
-): SocketBasedIntegrationTestFramework {
+export function createSocketBasedIntegrationTest(options: Partial<SocketBasedIntegrationTestOptions>): SocketBasedIntegrationTestFramework {
   const defaultOptions: SocketBasedIntegrationTestOptions = {
     timeout: 10_000,
   }

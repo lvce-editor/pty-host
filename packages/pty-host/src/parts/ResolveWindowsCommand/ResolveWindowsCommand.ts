@@ -12,23 +12,13 @@ const isFile = async (path: string): Promise<boolean> => {
   }
 }
 
-export const resolveWindowsCommand = async (
-  command: string,
-  cwd: string,
-  searchPath: string,
-): Promise<string> => {
+export const resolveWindowsCommand = async (command: string, cwd: string, searchPath: string): Promise<string> => {
   if (win32.isAbsolute(command)) return command
-  const directories = /[/\\]/.test(command)
-    ? [cwd]
-    : searchPath.split(';').filter(Boolean)
+  const directories = /[/\\]/.test(command) ? [cwd] : searchPath.split(';').filter(Boolean)
   const names = win32.extname(command) ? [command] : [command, `${command}.exe`]
   for (const directory of directories) {
     for (const name of names) {
-      const candidate = win32.resolve(
-        cwd,
-        directory.replace(/^"(.*)"$/, '$1'),
-        name,
-      )
+      const candidate = win32.resolve(cwd, directory.replace(/^"(.*)"$/, '$1'), name)
       if (await isFile(candidate)) return candidate
     }
   }

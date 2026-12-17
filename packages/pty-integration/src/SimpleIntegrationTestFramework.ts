@@ -28,20 +28,12 @@ export class SimpleIntegrationTestFramework {
     // Start ptyHost with mockshell
     // const mockShellPath = createMockShellPath()
     const ptyHostPath = join(root, 'packages/pty-host/src/ptyHostMain.ts')
-    this.ptyHostProcess = fork(
-      ptyHostPath,
-      ['--ipc-type=node-forked-process'],
-      {
-        cwd: this.options.cwd || process.cwd(),
-        stdio: ['pipe', 'pipe', 'pipe'],
-      },
-    )
+    this.ptyHostProcess = fork(ptyHostPath, ['--ipc-type=node-forked-process'], {
+      cwd: this.options.cwd || process.cwd(),
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
 
-    if (
-      !this.ptyHostProcess ||
-      !this.ptyHostProcess.stdout ||
-      !this.ptyHostProcess.stderr
-    ) {
+    if (!this.ptyHostProcess.stdout || !this.ptyHostProcess.stderr) {
       throw new Error(`failed to spawn`)
     }
 
@@ -127,9 +119,7 @@ export class SimpleIntegrationTestFramework {
     }
     for (const expected of this.options.expectedError) {
       if (!this.error.includes(expected)) {
-        throw new Error(
-          `Expected error "${expected}" not found. Got: ${this.error}`,
-        )
+        throw new Error(`Expected error "${expected}" not found. Got: ${this.error}`)
       }
     }
   }
@@ -204,18 +194,12 @@ export class SimpleIntegrationTestFramework {
 
   async waitForOutput(expected: string, timeout: number = 5000): Promise<void> {
     const start = Date.now()
-    while (
-      !this.output.includes(expected) &&
-      !this.isExited &&
-      Date.now() - start < timeout
-    ) {
+    while (!this.output.includes(expected) && !this.isExited && Date.now() - start < timeout) {
       await setTimeout(10)
     }
 
     if (!this.output.includes(expected)) {
-      throw new Error(
-        `Expected output "${expected}" not found within ${timeout}ms. Got: ${this.output}`,
-      )
+      throw new Error(`Expected output "${expected}" not found within ${timeout}ms. Got: ${this.output}`)
     }
   }
 
@@ -263,9 +247,7 @@ export class SimpleIntegrationTestFramework {
   }
 }
 
-export function createSimpleIntegrationTest(
-  options: Partial<SimpleIntegrationTestOptions>,
-): SimpleIntegrationTestFramework {
+export function createSimpleIntegrationTest(options: Partial<SimpleIntegrationTestOptions>): SimpleIntegrationTestFramework {
   const defaultOptions: SimpleIntegrationTestOptions = {
     timeout: 10_000,
   }

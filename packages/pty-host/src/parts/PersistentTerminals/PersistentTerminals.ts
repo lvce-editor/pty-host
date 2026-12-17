@@ -50,8 +50,7 @@ const unbind = (session: Session): void => {
   if (!binding) return
   binding.cancel?.()
   bindings.get(binding.ipc)?.delete(binding)
-  if (PtyState.get(binding.ipc, binding.id) === binding.terminal)
-    PtyState.remove(binding.ipc, binding.id)
+  if (PtyState.get(binding.ipc, binding.id) === binding.terminal) PtyState.remove(binding.ipc, binding.id)
   session.binding = undefined
 }
 
@@ -79,7 +78,7 @@ const detach = (session: Session): Promise<void> => {
   return new Promise((resolve) => {
     session.released = resolve
     session.timer = setTimeout(destroy, reconnectTimeout, session, true)
-    session.timer.unref?.()
+    session.timer.unref()
   })
 }
 
@@ -157,18 +156,13 @@ export const create = async (
   restoreOnly: boolean,
   createPty: () => Promise<any>,
 ): Promise<{ attached: boolean }> => {
-  if (!authorized.has(ipc))
-    throw new Error(
-      'Persistent terminals require an authenticated SSH connection',
-    )
-  if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token))
-    throw new Error('Invalid terminal session capability')
+  if (!authorized.has(ipc)) throw new Error('Persistent terminals require an authenticated SSH connection')
+  if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) throw new Error('Invalid terminal session capability')
   if (PtyState.get(ipc, id)) throw new Error('Terminal id already exists')
   let session = sessions.get(token)
   if (!session) {
     if (restoreOnly) return { attached: false }
-    if (sessions.size >= maxSessions)
-      throw new Error('Too many persistent terminals')
+    if (sessions.size >= maxSessions) throw new Error('Too many persistent terminals')
     session = newSession(token, createPty)
   }
   const current = session
@@ -187,14 +181,7 @@ export const create = async (
       if (current.binding === binding) destroy(current, true)
     },
     resize(columns: number, rows: number) {
-      if (
-        !Number.isSafeInteger(columns) ||
-        !Number.isSafeInteger(rows) ||
-        columns < 2 ||
-        rows < 1 ||
-        columns > 500 ||
-        rows > 200
-      ) {
+      if (!Number.isSafeInteger(columns) || !Number.isSafeInteger(rows) || columns < 2 || rows < 1 || columns > 500 || rows > 200) {
         throw new Error('Invalid persistent terminal dimensions')
       }
       if (current.binding !== binding || !binding.ready) return
@@ -214,8 +201,7 @@ export const create = async (
   owned.add(binding)
   PtyState.set(ipc, id, binding.terminal)
   await current.opening
-  if (current.destroyed || current.binding !== binding)
-    return { attached: false }
+  if (current.destroyed || current.binding !== binding) return { attached: false }
   return new Promise((resolve) => {
     binding.cancel = () => resolve({ attached: false })
     current.screen.write('', () => {
