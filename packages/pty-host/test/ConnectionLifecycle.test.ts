@@ -2,23 +2,20 @@ import { expect, jest, test } from '@jest/globals'
 import { EventEmitter } from 'node:events'
 import * as ConnectionLifecycle from '../src/parts/ConnectionLifecycle/ConnectionLifecycle.ts'
 
-test.each(['Electron message port', 'WebSocket socket'])(
-  '%s closes release once',
-  async () => {
-    const handle = new EventEmitter()
-    const parent = { send: jest.fn() }
-    ConnectionLifecycle.setParent(parent)
-    await ConnectionLifecycle.connect(handle, 17, async () => ({
-      dispose: jest.fn(),
-      ipc: {},
-    }))
-    handle.emit('close')
-    handle.emit('close')
-    expect(parent.send).toHaveBeenCalledTimes(1)
-    expect(parent.send).toHaveBeenCalledWith('PtyHost.release', 17)
-    expect(handle.listenerCount('close')).toBe(0)
-  },
-)
+test.each(['Electron message port', 'WebSocket socket'])('%s closes release once', async () => {
+  const handle = new EventEmitter()
+  const parent = { send: jest.fn() }
+  ConnectionLifecycle.setParent(parent)
+  await ConnectionLifecycle.connect(handle, 17, async () => ({
+    dispose: jest.fn(),
+    ipc: {},
+  }))
+  handle.emit('close')
+  handle.emit('close')
+  expect(parent.send).toHaveBeenCalledTimes(1)
+  expect(parent.send).toHaveBeenCalledWith('PtyHost.release', 17)
+  expect(handle.listenerCount('close')).toBe(0)
+})
 
 test('close during initialization disposes the eventual rpc', async () => {
   const handle = new EventEmitter()

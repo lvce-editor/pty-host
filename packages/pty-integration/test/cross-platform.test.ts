@@ -73,9 +73,7 @@ test('should handle platform-specific commands', async () => {
   await integrationTest.runTest()
 
   const output = integrationTest.getOutput()
-  expect(output).toContain(
-    'pwd, ls, cd, echo, exit, help, test-command, error-command',
-  )
+  expect(output).toContain('pwd, ls, cd, echo, exit, help, test-command, error-command')
 })
 
 test('should handle different terminal sizes', async () => {
@@ -131,12 +129,7 @@ test('should handle different encoding', async () => {
 test('should handle special characters in commands', async () => {
   const integrationTest = createIntegrationTest({
     expectedOutput: ['quoted string', 'unquoted string', '$special$chars'],
-    input: [
-      'echo "quoted string"',
-      'echo unquoted string',
-      'echo $special$chars',
-      'exit',
-    ],
+    input: ['echo "quoted string"', 'echo unquoted string', 'echo $special$chars', 'exit'],
   })
 
   await integrationTest.runTest()

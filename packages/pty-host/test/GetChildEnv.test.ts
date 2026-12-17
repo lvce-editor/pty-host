@@ -19,9 +19,7 @@ test('uses the parent environment when overrides are absent or empty', () => {
   const parentEnv = { EXISTING: 'parent', PATH: '/parent/bin' }
 
   expect(getChildEnv({ parentEnv, platform: 'linux' })).toEqual(parentEnv)
-  expect(getChildEnv({ env: {}, parentEnv, platform: 'linux' })).toEqual(
-    parentEnv,
-  )
+  expect(getChildEnv({ env: {}, parentEnv, platform: 'linux' })).toEqual(parentEnv)
 })
 
 test('keeps environment keys case-sensitive outside Windows', () => {

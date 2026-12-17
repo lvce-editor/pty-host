@@ -40,10 +40,7 @@ export default defineConfig([
     },
   },
   {
-    files: [
-      'packages/pty-host/test/**/*.ts',
-      'packages/pty-integration/test/**/*.ts',
-    ],
+    files: ['packages/pty-host/test/**/*.ts', 'packages/pty-integration/test/**/*.ts'],
     rules: {
       'jest/no-disabled-tests': 'off',
     },

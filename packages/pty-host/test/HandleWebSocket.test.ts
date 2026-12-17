@@ -98,12 +98,7 @@ test('handleWebsocket', async () => {
       id: 1,
       jsonrpc: '2.0',
       method: 'Terminal.create',
-      params: [
-        2,
-        process.cwd(),
-        process.execPath,
-        ['-e', 'console.log("test")'],
-      ],
+      params: [2, process.cwd(), process.execPath, ['-e', 'console.log("test")']],
     }),
   )
   const response = await responsePromise
@@ -149,32 +144,23 @@ test('handleWebsocket', async () => {
 test('handleWebsocket - error - request is not defined', async () => {
   const request = undefined
   const socket = {}
-  await expect(
-    HandleWebSocket.handleWebSocket(socket, request),
-  ).rejects.toThrow(new Error(`expected value to be of type object`))
+  await expect(HandleWebSocket.handleWebSocket(socket, request)).rejects.toThrow(new Error(`expected value to be of type object`))
 })
 
 test('handleWebsocket - error - socket is not defined', async () => {
   const request = {}
   const socket = undefined
-  await expect(
-    HandleWebSocket.handleWebSocket(socket, request),
-  ).rejects.toThrow(new Error(`expected value to be of type object`))
+  await expect(HandleWebSocket.handleWebSocket(socket, request)).rejects.toThrow(new Error(`expected value to be of type object`))
 })
 
 test('reports the connection reservation when a real WebSocket disconnects', async () => {
-  const ConnectionLifecycle =
-    await import('../src/parts/ConnectionLifecycle/ConnectionLifecycle.ts')
+  const ConnectionLifecycle = await import('../src/parts/ConnectionLifecycle/ConnectionLifecycle.ts')
   const closed = Promise.withResolvers<any[]>()
   ConnectionLifecycle.setParent({ send: (...args) => closed.resolve(args) })
   const server = http.createServer()
   const { httpRequest, webSocket } = await waitForFirstRequest(server)
   try {
-    await HandleWebSocket.handleWebSocket(
-      httpRequest.socket,
-      getHandleMessage(httpRequest),
-      42,
-    )
+    await HandleWebSocket.handleWebSocket(httpRequest.socket, getHandleMessage(httpRequest), 42)
     await waitForSocketToOpen(webSocket)
     webSocket.close()
     await expect(closed.promise).resolves.toEqual(['PtyHost.release', 42])

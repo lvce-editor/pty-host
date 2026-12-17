@@ -87,10 +87,7 @@ test('applies child environment overrides while retaining the host environment',
   let pty
   try {
     pty = await Pty.create({
-      args: [
-        '-e',
-        'process.stdin.resume(); console.log(process.env.LVCE_TEST_TERMINAL_CHILD + ":" + process.env.LVCE_TEST_TERMINAL_INHERITED)',
-      ],
+      args: ['-e', 'process.stdin.resume(); console.log(process.env.LVCE_TEST_TERMINAL_CHILD + ":" + process.env.LVCE_TEST_TERMINAL_INHERITED)'],
       command: process.execPath,
       cwd: process.cwd(),
       env: { LVCE_TEST_TERMINAL_CHILD: 'child' },

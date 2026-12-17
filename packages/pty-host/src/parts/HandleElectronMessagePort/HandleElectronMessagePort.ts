@@ -24,26 +24,10 @@ export const handleMessagePortWithDependencies = async (
   await ConnectionLifecycle.connect(messagePort, connectionId, create)
 }
 
-export const handleTerminalMessagePort = (
-  messagePort,
-  connectionId?: number,
-): Promise<void> => {
-  return handleMessagePortWithDependencies(
-    messagePort,
-    undefined,
-    connectionId,
-    ElectronMessagePortRpcClient.create,
-  )
+export const handleTerminalMessagePort = (messagePort, connectionId?: number): Promise<void> => {
+  return handleMessagePortWithDependencies(messagePort, undefined, connectionId, ElectronMessagePortRpcClient.create)
 }
 
-export const handleElectronMessagePort = (
-  messagePort,
-  sourceRpcId?: number,
-): Promise<void> => {
-  return handleMessagePortWithDependencies(
-    messagePort,
-    sourceRpcId,
-    undefined,
-    ElectronMessagePortRpcClient.create,
-  )
+export const handleElectronMessagePort = (messagePort, sourceRpcId?: number): Promise<void> => {
+  return handleMessagePortWithDependencies(messagePort, sourceRpcId, undefined, ElectronMessagePortRpcClient.create)
 }

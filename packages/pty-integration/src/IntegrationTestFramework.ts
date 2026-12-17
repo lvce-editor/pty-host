@@ -62,9 +62,7 @@ export class IntegrationTestFramework {
     }
     for (const expected of this.options.expectedError) {
       if (!this.error.includes(expected)) {
-        throw new Error(
-          `Expected error "${expected}" not found. Got: ${this.error}`,
-        )
+        throw new Error(`Expected error "${expected}" not found. Got: ${this.error}`)
       }
     }
   }
@@ -118,18 +116,12 @@ export class IntegrationTestFramework {
 
   async waitForOutput(expected: string, timeout: number = 5000): Promise<void> {
     const start = Date.now()
-    while (
-      !this.output.includes(expected) &&
-      !this.isExited &&
-      Date.now() - start < timeout
-    ) {
+    while (!this.output.includes(expected) && !this.isExited && Date.now() - start < timeout) {
       await setTimeout(10)
     }
 
     if (!this.output.includes(expected)) {
-      throw new Error(
-        `Expected output "${expected}" not found within ${timeout}ms. Got: ${this.output}`,
-      )
+      throw new Error(`Expected output "${expected}" not found within ${timeout}ms. Got: ${this.output}`)
     }
   }
 
@@ -186,9 +178,7 @@ export class IntegrationTestFramework {
   }
 }
 
-export function createIntegrationTest(
-  options: Partial<IntegrationTestOptions>,
-): IntegrationTestFramework {
+export function createIntegrationTest(options: Partial<IntegrationTestOptions>): IntegrationTestFramework {
   const defaultOptions: IntegrationTestOptions = {
     timeout: 10_000,
   }

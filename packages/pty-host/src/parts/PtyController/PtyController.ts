@@ -26,15 +26,7 @@ export const disposeConnection = (ipc: object): Promise<void> | undefined => {
 }
 
 // TODO maybe merge pty and pty controller
-export const createWithDependencies = async (
-  ipc,
-  id,
-  cwd,
-  command,
-  args,
-  createPty,
-  options: { env?: Readonly<Record<string, string>> } = {},
-) => {
+export const createWithDependencies = async (ipc, id, cwd, command, args, createPty, options: { env?: Readonly<Record<string, string>> } = {}) => {
   Assert.number(id)
   Assert.string(cwd)
   Assert.string(command)
@@ -114,31 +106,17 @@ export const create = (
     Assert.string(cwd)
     Assert.string(command)
     Assert.array(args)
-    if (closedConnections.has(ipc))
-      throw new Error('Terminal connection closed')
-    return PersistentTerminals.create(
-      ipc,
-      id,
-      options.sessionToken,
-      options.restoreOnly === true,
-      () =>
-        Pty.create({
-          args,
-          command,
-          cwd,
-          ...(options.env && { env: options.env }),
-        }),
+    if (closedConnections.has(ipc)) throw new Error('Terminal connection closed')
+    return PersistentTerminals.create(ipc, id, options.sessionToken, options.restoreOnly === true, () =>
+      Pty.create({
+        args,
+        command,
+        cwd,
+        ...(options.env && { env: options.env }),
+      }),
     )
   }
-  return createWithDependencies(
-    ipc,
-    id,
-    cwd,
-    command,
-    args,
-    Pty.create,
-    options,
-  )
+  return createWithDependencies(ipc, id, cwd, command, args, Pty.create, options)
 }
 
 export const write = (ipc, id, data) => {

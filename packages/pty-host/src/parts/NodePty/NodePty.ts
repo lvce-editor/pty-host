@@ -29,12 +29,8 @@ export const create = async ({ args, command, cwd, env }: any = {}) => {
     const childEnv = getChildEnv({ env })
     let executable = command
     if (process.platform === 'win32') {
-      const pathOverride = Object.entries(env || {}).find(
-        ([key]) => key.toLowerCase() === 'path',
-      )
-      const searchPath = pathOverride
-        ? String(pathOverride[1])
-        : process.env.PATH || ''
+      const pathOverride = Object.entries(env || {}).find(([key]) => key.toLowerCase() === 'path')
+      const searchPath = pathOverride ? String(pathOverride[1]) : process.env.PATH || ''
       // CreateProcess searches System32 before PATH for bare names, even though
       // node-pty validates a PATH match first. Pass that match to the spawn too.
       executable = await resolveWindowsCommand(command, cwdPath, searchPath)

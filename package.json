@@ -25,11 +25,12 @@
     "type-check": "tsc -b"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
     "singleQuote": true
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.1.0",
+    "@lvce-editor/eslint-config": "^19.4.0",
     "eslint": "10.13.0",
     "knip": "^6.42.1",
     "prettier": "^3.9.10",

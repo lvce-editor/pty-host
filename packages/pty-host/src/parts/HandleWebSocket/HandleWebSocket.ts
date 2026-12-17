@@ -4,11 +4,7 @@ import * as ConnectionLifecycle from '../ConnectionLifecycle/ConnectionLifecycle
 import * as PersistentTerminals from '../PersistentTerminals/PersistentTerminals.ts'
 import * as RequiresSocket from '../RequiresSocket/RequiresSocket.ts'
 
-export const handleWebSocket = async (
-  handle,
-  request,
-  connectionId?: number,
-) => {
+export const handleWebSocket = async (handle, request, connectionId?: number) => {
   Assert.object(handle)
   Assert.object(request)
   await ConnectionLifecycle.connect(handle, connectionId, async () => {
@@ -18,8 +14,7 @@ export const handleWebSocket = async (
       request,
       requiresSocket: RequiresSocket.requiresSocket,
     })
-    if (request.remoteAuthorityAuthenticated === true)
-      PersistentTerminals.authorize(rpc.ipc)
+    if (request.remoteAuthorityAuthenticated === true) PersistentTerminals.authorize(rpc.ipc)
     return rpc
   })
 }

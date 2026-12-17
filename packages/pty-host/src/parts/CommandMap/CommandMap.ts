@@ -7,18 +7,14 @@ import * as Shutdown from '../Shutdown/Shutdown.ts'
 import * as TerminalProcessCommandType from '../TerminalProcessCommandType/TerminalProcessCommandType.ts'
 
 export const commandMap = {
-  'HandleElectronMessagePort.handleTerminalMessagePort':
-    HandleElectronMessagePort.handleTerminalMessagePort,
+  'HandleElectronMessagePort.handleTerminalMessagePort': HandleElectronMessagePort.handleTerminalMessagePort,
   'TerminalProcess.dispose': Shutdown.dispose,
-  [TerminalProcessCommandType.HandleElectronMessagePort]:
-    HandleElectronMessagePort.handleElectronMessagePort,
-  [TerminalProcessCommandType.HandleNodeMessagePort]:
-    HandleNodeMessagePort.handleNodeMessagePort,
+  [TerminalProcessCommandType.HandleElectronMessagePort]: HandleElectronMessagePort.handleElectronMessagePort,
+  [TerminalProcessCommandType.HandleNodeMessagePort]: HandleNodeMessagePort.handleNodeMessagePort,
   [TerminalProcessCommandType.HandleWebSocket]: HandleWebSocket.handleWebSocket,
   [TerminalProcessCommandType.TerminalCreate]: PtyController.create,
   [TerminalProcessCommandType.TerminalDispose]: PtyController.dispose,
-  [TerminalProcessCommandType.TerminalExecuteShellCommand]:
-    ExecuteShellCommand.executeShellCommand,
+  [TerminalProcessCommandType.TerminalExecuteShellCommand]: ExecuteShellCommand.executeShellCommand,
   [TerminalProcessCommandType.TerminalResize]: PtyController.resize,
   [TerminalProcessCommandType.TerminalWrite]: PtyController.write,
 }

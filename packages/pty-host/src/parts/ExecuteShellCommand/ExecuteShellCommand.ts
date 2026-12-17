@@ -29,18 +29,13 @@ const toString = (chunks: readonly Uint8Array[]) => {
   return Buffer.concat(chunks).toString()
 }
 
-export const executeShellCommand = async ({
-  args,
-  cwd,
-  toSpawn,
-}: ExecuteShellCommandOptions) => {
+export const executeShellCommand = async ({ args, cwd, toSpawn }: ExecuteShellCommandOptions) => {
   Assert.array(args)
   Assert.string(cwd)
   Assert.string(toSpawn)
 
   try {
-    const { promise, resolve } =
-      Promise.withResolvers<ExecuteShellCommandResult>()
+    const { promise, resolve } = Promise.withResolvers<ExecuteShellCommandResult>()
     const childProcess = spawn(toSpawn, args, {
       cwd: toPath(cwd),
     })
