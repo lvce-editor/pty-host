@@ -55,6 +55,30 @@ test('print data', async () => {
   pty.dispose()
 })
 
+test('advertises color support to the terminal process', async () => {
+  if (process.platform === 'win32') {
+    return
+  }
+  const pty = await Pty.create({
+    args: ['-e', 'console.log(`colors:${process.env.TERM}:${process.env.COLORTERM}`)'],
+    command: process.execPath,
+    // @ts-ignore
+    cwd: process.cwd(),
+  })
+
+  let allData = ''
+  pty.addEventListener('data', (event) => {
+    // @ts-ignore
+    allData += event.data
+  })
+  // @ts-ignore
+  await waitForExpect(() => {
+    expect(allData).toContain('colors:xterm-256color:truecolor')
+  })
+
+  pty.dispose()
+})
+
 test('handle exec error', async () => {
   if (process.platform === 'win32') {
     return
