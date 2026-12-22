@@ -29,7 +29,7 @@ test('the bundled terminal process starts and shuts down over its control connec
   })
   try {
     const [code, signal] = await once(child, 'close')
-    expect({ code, ready, signal, stderr }).toEqual({
+    expect({ code, ready, signal, stderr }).toStrictEqual({
       code: 0,
       ready: true,
       signal: null,

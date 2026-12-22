@@ -45,11 +45,11 @@ test('reload restores the same process and screen, with input and resize', async
   const released = PtyController.disposeConnection(first)
   pty.dispatchEvent(new DataEvent('during'))
   const second = connect()
-  expect(await PersistentTerminals.create(second, 2, token(2), true, spawn)).toEqual({ attached: true })
+  expect(await PersistentTerminals.create(second, 2, token(2), true, spawn)).toStrictEqual({ attached: true })
   await released
   expect(spawn).toHaveBeenCalledTimes(1)
   expect(pty.dispose).not.toHaveBeenCalled()
-  expect(second.send.mock.calls[0][0]).toEqual(
+  expect(second.send.mock.calls[0][0]).toStrictEqual(
     expect.objectContaining({
       params: [
         2,
@@ -68,7 +68,7 @@ test('reload restores the same process and screen, with input and resize', async
   expect(pty.resize).toHaveBeenCalledWith(100, 30)
   pty.dispatchEvent(new DataEvent('after'))
   await flush()
-  expect(second.send.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({ params: [2, 'handleData', 'after'] }))
+  expect(second.send.mock.calls.at(-1)?.[0]).toStrictEqual(expect.objectContaining({ params: [2, 'handleData', 'after'] }))
 })
 
 test('new owner fences delayed close and dispose from the previous connection', async () => {
@@ -85,7 +85,7 @@ test('new owner fences delayed close and dispose from the previous connection', 
   expect(PtyState.get(first, 1)).toBeUndefined()
   PtyController.dispose(second, 1)
   expect(pty.dispose).toHaveBeenCalledTimes(1)
-  expect(await PersistentTerminals.create(connect(), 1, token(3), true, async () => pty)).toEqual({ attached: false })
+  expect(await PersistentTerminals.create(connect(), 1, token(3), true, async () => pty)).toStrictEqual({ attached: false })
 })
 
 test('different window capabilities never attach to one another', async () => {
@@ -93,7 +93,7 @@ test('different window capabilities never attach to one another', async () => {
   const second = connect()
   const pty = new MockPty()
   await PersistentTerminals.create(first, 1, token(4), false, async () => pty)
-  expect(await PersistentTerminals.create(second, 1, token(5), true, async () => pty)).toEqual({ attached: false })
+  expect(await PersistentTerminals.create(second, 1, token(5), true, async () => pty)).toStrictEqual({ attached: false })
   expect(PtyState.get(second, 1)).toBeUndefined()
   expect(PtyState.get(first, 1)).toBeDefined()
 })
@@ -109,7 +109,7 @@ test('abandoned terminal expires once within two minutes', async () => {
   jest.advanceTimersByTime(1)
   await released
   expect(pty.dispose).toHaveBeenCalledTimes(1)
-  expect(await PersistentTerminals.create(connect(), 1, token(6), true, async () => pty)).toEqual({ attached: false })
+  expect(await PersistentTerminals.create(connect(), 1, token(6), true, async () => pty)).toStrictEqual({ attached: false })
 })
 
 test('detached process exit cancels expiry and releases resources', async () => {
@@ -120,7 +120,7 @@ test('detached process exit cancels expiry and releases resources', async () => 
   pty.dispatchEvent(new ExitEvent({ exitCode: 0, signal: 0 }))
   await released
   expect(pty.dispose).not.toHaveBeenCalled()
-  expect(await PersistentTerminals.create(connect(), 1, token(7), true, async () => pty)).toEqual({ attached: false })
+  expect(await PersistentTerminals.create(connect(), 1, token(7), true, async () => pty)).toStrictEqual({ attached: false })
 })
 
 test('repeated reconnects cancel old expiry timers and preserve only the newest binding', async () => {
@@ -148,7 +148,7 @@ test('expiry while spawning kills the eventual process and never binds it', asyn
   await released
   const pty = new MockPty()
   opening.resolve(pty)
-  expect(await result).toEqual({ attached: false })
+  expect(await result).toStrictEqual({ attached: false })
   expect(pty.dispose).toHaveBeenCalledTimes(1)
   expect(PtyState.get(ipc, 1)).toBeUndefined()
 })

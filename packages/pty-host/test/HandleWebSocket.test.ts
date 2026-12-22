@@ -118,7 +118,7 @@ test('handleWebsocket', async () => {
     server.close()
     return
   }
-  expect(response).toEqual({
+  expect(response).toStrictEqual({
     id: 1,
     jsonrpc: '2.0',
     result: null,
@@ -131,7 +131,7 @@ test('handleWebsocket', async () => {
           data: [...Buffer.from('test\r\n')],
           type: 'Buffer',
         }
-  expect(nextResponse).toEqual({
+  expect(nextResponse).toStrictEqual({
     jsonrpc: '2.0',
     method: 'Viewlet.send',
     params: [2, 'handleData', expectedValue],
@@ -163,7 +163,7 @@ test('reports the connection reservation when a real WebSocket disconnects', asy
     await HandleWebSocket.handleWebSocket(httpRequest.socket, getHandleMessage(httpRequest), 42)
     await waitForSocketToOpen(webSocket)
     webSocket.close()
-    await expect(closed.promise).resolves.toEqual(['PtyHost.release', 42])
+    await expect(closed.promise).resolves.toStrictEqual(['PtyHost.release', 42])
   } finally {
     httpRequest.socket.destroy()
     server.close()
