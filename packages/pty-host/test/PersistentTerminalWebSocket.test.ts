@@ -109,7 +109,7 @@ test('authenticated websocket reload retains an actual shell and running command
         restoreOnly: true,
         sessionToken,
       }),
-    ).toEqual({ attached: true })
+    ).toStrictEqual({ attached: true })
     await waitForOutput(second, 'FINISHED')
     await second.invoke('Terminal.resize', 2, 100, 30)
     await second.invoke(
@@ -126,7 +126,7 @@ test('authenticated websocket reload retains an actual shell and running command
         restoreOnly: true,
         sessionToken,
       }),
-    ).toEqual({ attached: false })
+    ).toStrictEqual({ attached: false })
   } finally {
     for (const socket of clients) socket.close()
     for (const socket of sockets) socket.destroy()

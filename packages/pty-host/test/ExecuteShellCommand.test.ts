@@ -8,7 +8,7 @@ test('executeShellCommand - success', async () => {
     toSpawn: process.execPath,
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     exitCode: 0,
     stderr: 'err',
     stdout: 'out',
